@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SMART NETWORK SYSTEM WIFI MONITOR</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0D1117; --bg2: #161B22; --bg3: #1C2128;
+    --border: rgba(255,255,255,0.08); --border2: rgba(255,255,255,0.14);
+    --text: #E6EDF3; --text2: #8B949E; --text3: #484F58;
+    --blue: #2F81F7; --blue-dim: rgba(47,129,247,0.15);
+    --green: #3FB950; --green-dim: rgba(63,185,80,0.15);
+    --red: #F85149; --red-dim: rgba(248,81,73,0.15);
+    --amber: #D29922; --amber-dim: rgba(210,153,34,0.15);
+    --sidebar-w: 220px;
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'DM Sans', sans-serif; background: var(--bg); color: var(--text); display: flex; height: 100vh; overflow: hidden; font-size: 14px; }
+  .sidebar { width: var(--sidebar-w); height: 100vh; background: var(--bg2); border-right: 1px solid var(--border); display: flex; flex-direction: column; padding: 20px 12px; flex-shrink: 0; }
+  .logo { display: flex; align-items: center; gap: 10px; padding: 4px 8px 20px; border-bottom: 1px solid var(--border); margin-bottom: 16px; }
+  .logo-icon { width: 32px; height: 32px; background: var(--blue); border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 16px; }
+  .logo-text { font-size: 14px; font-weight: 600; letter-spacing: -0.3px; }
+  .logo-sub { font-size: 11px; color: var(--text2); }
+  .nav-item { display: flex; align-items: center; gap: 10px; padding: 8px 12px; border-radius: 8px; cursor: pointer; color: var(--text2); font-size: 13px; font-weight: 400; transition: all 0.15s; margin-bottom: 2px; user-select: none; }
+  .nav-item:hover { background: var(--bg3); color: var(--text); }
+  .nav-item.active { background: var(--blue-dim); color: var(--blue); font-weight: 500; }
+  .nav-item .icon { font-size: 16px; width: 18px; text-align: center; flex-shrink: 0; }
+  .nav-badge { margin-left: auto; background: var(--red); color: #fff; font-size: 10px; font-weight: 600; padding: 1px 6px; border-radius: 999px; }
+  .nav-section { font-size: 10px; font-weight: 600; color: var(--text3); text-transform: uppercase; letter-spacing: 0.08em; padding: 8px 12px 6px; margin-top: 8px; }
+  .sidebar-bottom { margin-top: auto; border-top: 1px solid var(--border); padding-top: 12px; }
+  .user-row { display: flex; align-items: center; gap: 10px; padding: 8px 12px; border-radius: 8px; cursor: pointer; }
+  .user-row:hover { background: var(--bg3); }
+  .avatar { width: 28px; height: 28px; border-radius: 50%; background: linear-gradient(135deg, #2F81F7, #3FB950); display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 600; color: #fff; flex-shrink: 0; }
+  .main { flex: 1; overflow-y: auto; background: var(--bg); }
+  .page { display: none; animation: fadeIn 0.18s ease; }
+  .page.active { display: block; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+  .topbar { display: flex; align-items: center; justify-content: space-between; padding: 20px 28px 0; margin-bottom: 24px; }
+  .page-title { font-size: 20px; font-weight: 600; letter-spacing: -0.5px; }
+  .page-sub { font-size: 12px; color: var(--text2); margin-top: 2px; }
+  .topbar-right { display: flex; align-items: center; gap: 10px; }
+  .badge { display: inline-flex; align-items: center; gap: 4px; font-size: 11px; font-weight: 500; padding: 3px 8px; border-radius: 999px; }
+  .badge-red { background: var(--red-dim); color: var(--red); }
+  .badge-green { background: var(--green-dim); color: var(--green); }
+  .badge-amber { background: var(--amber-dim); color: var(--amber); }
+  .badge-blue { background: var(--blue-dim); color: var(--blue); }
+  .btn { display: inline-flex; align-items: center; gap: 6px; padding: 7px 14px; border-radius: 8px; font-size: 12px; font-weight: 500; cursor: pointer; border: 1px solid var(--border2); background: var(--bg3); color: var(--text); transition: all 0.15s; font-family: inherit; }
+  .btn:hover { background: var(--bg2); }
+  .btn-blue { background: var(--blue); border-color: var(--blue); color: #fff; }
+  .btn-blue:hover { opacity: 0.88; }
+  .content-pad { padding: 0 28px 28px; }
+  .metric-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 20px; }
+  .metric-card { background: var(--bg2); border: 1px solid var(--border); border-radius: 12px; padding: 16px 18px; }
+  .metric-card.danger { border-color: rgba(248,81,73,0.3); background: rgba(248,81,73,0.05); }
+  .metric-label { font-size: 11px; color: var(--text2); margin-bottom: 8px; }
+  .metric-value { font-size: 26px; font-weight: 600; letter-spacing: -1px; font-family: 'DM Mono', monospace; }
+  .metric-value.danger { color: var(--red); }
+  .metric-unit { font-size: 13px; font-weight: 400; color: var(--text2); }
+  .metric-change { font-size: 11px; color: var(--text2); margin-top: 4px; }
+  .metric-change.up { color: var(--green); }
+  .metric-change.bad { color: var(--red); }
+  .grid-2 { display: grid; grid-template-columns: 1fr 280px; gap: 16px; margin-bottom: 16px; }
+  .card { background: var(--bg2); border: 1px solid var(--border); border-radius: 12px; padding: 18px 20px; }
+  .card-title { font-size: 12px; font-weight: 600; color: var(--text2); text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 14px; }
+  .device-row { display: flex; align-items: center; gap: 10px; padding: 9px 0; border-bottom: 1px solid var(--border); }
+  .device-row:last-child { border-bottom: none; }
+  .device-icon { width: 32px; height: 32px; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 15px; flex-shrink: 0; }
+  .device-name { font-size: 13px; font-weight: 500; }
+  .device-ip { font-size: 11px; color: var(--text2); font-family: 'DM Mono', monospace; }
+  .bar-wrap { flex: 1; background: var(--bg3); border-radius: 4px; height: 5px; }
+  .bar-fill { height: 5px; border-radius: 4px; }
+  .pct { font-size: 11px; font-family: 'DM Mono', monospace; color: var(--text2); min-width: 32px; text-align: right; }
+  .alert-banner { display: flex; align-items: flex-start; gap: 12px; background: rgba(248,81,73,0.08); border: 1px solid rgba(248,81,73,0.25); border-radius: 10px; padding: 12px 16px; margin-bottom: 20px; }
+  .alert-title { font-size: 13px; font-weight: 600; color: var(--red); }
+  .alert-desc { font-size: 12px; color: var(--text2); margin-top: 2px; line-height: 1.5; }
+  .notif-item { display: flex; align-items: flex-start; gap: 12px; padding: 14px 0; border-bottom: 1px solid var(--border); }
+  .notif-item:last-child { border-bottom: none; }
+  .notif-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; margin-top: 5px; }
+  .notif-title { font-size: 13px; font-weight: 500; }
+  .notif-desc { font-size: 12px; color: var(--text2); margin-top: 3px; line-height: 1.5; }
+  .notif-time { font-size: 11px; color: var(--text3); margin-top: 5px; font-family: 'DM Mono', monospace; }
+  .notif-unread { background: rgba(248,81,73,0.06); border-left: 2px solid var(--red); border-radius: 8px; padding: 10px 12px; margin-bottom: 6px; }
+  .notif-unread-amber { background: rgba(210,153,34,0.06); border-left: 2px solid var(--amber); border-radius: 8px; padding: 10px 12px; margin-bottom: 6px; }
+  .rec-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+  .rec-card { background: var(--bg3); border: 1px solid var(--border); border-radius: 12px; padding: 16px; }
+  .rec-card.priority { border-color: rgba(248,81,73,0.3); }
+  .rec-icon-wrap { width: 40px; height: 40px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 20px; margin-bottom: 12px; }
+  .rec-title { font-size: 13px; font-weight: 600; margin-bottom: 4px; }
+  .rec-desc { font-size: 12px; color: var(--text2); line-height: 1.5; margin-bottom: 12px; }
+  .rec-steps { display: flex; flex-direction: column; gap: 6px; }
+  .rec-step { display: flex; align-items: flex-start; gap: 8px; font-size: 12px; color: var(--text2); }
+  .step-n { width: 18px; height: 18px; border-radius: 50%; background: var(--bg2); border: 1px solid var(--border2); font-size: 10px; font-weight: 600; color: var(--text2); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  .hist-row { display: flex; align-items: center; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--border); }
+  .hist-row:last-child { border-bottom: none; }
+  .hist-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+  .device-table-row { display: flex; align-items: center; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--border); }
+  .device-table-row:last-child { border-bottom: none; }
+  .online-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--green); display: inline-block; margin-right: 3px; }
+  .main::-webkit-scrollbar { width: 6px; }
+  .main::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 3px; }
+  .mono { font-family: 'DM Mono', monospace; }
+
+#login-screen{position:fixed;inset:0;background:#F4F7FC;display:flex;align-items:center;justify-content:center;z-index:9999}
+.login-box{background:#fff;width:420px;padding:40px;border-radius:20px;box-shadow:0 10px 30px rgba(0,0,0,.1);text-align:center}
+.login-box h1{color:#1E3A8A;margin-bottom:8px}
+.login-box p{color:#64748B;margin-bottom:20px}
+.login-box input{width:100%;padding:12px;margin:8px 0;border:1px solid #CBD5E1;border-radius:10px}
+.login-box button{width:100%;padding:12px;background:#2563EB;color:#fff;border:none;border-radius:10px;cursor:pointer}
+
+</style>
+</head>
+
+<body>
+<div id="login-screen">
+<div class="login-box">
+<h1>SMART NETWORK SYSTEM</h1>
+<p>WiFi Monitor Dashboard</p>
+<input id="network" placeholder="Network ID">
+<input id="password" type="password" placeholder="Password">
+<button onclick="login()">Sign In</button>
+<p style="margin-top:10px;font-size:12px">Masukkan Network ID dan Password</p>
+</div></div>
+<div id="app-content" style="display:none;">
+
+
+<aside class="sidebar">
+  <div class="logo">
+    <div class="logo-icon">📡</div>
+    <div><div class="logo-text">SMART NETWORK SYSTEM</div><div class="logo-sub">WiFi Monitor Dashboard</div></div>
+  </div>
+  <div class="nav-section">Menu utama</div>
+  <div class="nav-item active" onclick="nav('dashboard',this)"><span class="icon">🏠</span> Dashboard</div>
+  <div class="nav-item" onclick="nav('bandwidth',this)"><span class="icon">📊</span> Bandwidth</div>
+  <div class="nav-item" onclick="nav('perangkat',this)"><span class="icon">💻</span> Perangkat</div>
+  <div class="nav-item" onclick="nav('notifikasi',this)"><span class="icon">🔔</span> Notifikasi <span class="nav-badge">2</span></div>
+  <div class="nav-item" onclick="nav('rekomendasi',this)"><span class="icon">💡</span> Rekomendasi</div>
+  <div class="nav-item" onclick="nav('riwayat',this)"><span class="icon">🕐</span> Riwayat</div>
+  <div class="nav-section">Sistem</div>
+  <div class="nav-item"><span class="icon">⚙️</span> Pengaturan</div>
+  <div class="sidebar-bottom">
+    <div class="user-row">
+      <div class="avatar">AD</div>
+      <div><div style="font-size:12px;font-weight:500">Admin</div><div style="font-size:11px;color:var(--text2)">admin@wifi.local</div></div>
+    </div>
+  </div>
+</aside>
+
+<main class="main">
+
+  <!-- DASHBOARD -->
+  <div id="page-dashboard" class="page active">
+    <div class="topbar">
+      <div><div class="page-title">Dashboard monitoring</div><div class="page-sub">Terakhir diperbarui: 05 Jun 2026, 14:32 WIB</div></div>
+      <div class="topbar-right"><span class="badge badge-red">⚠ Overload aktif</span><button class="btn">🔄 Refresh</button></div>
+    </div>
+    <div class="content-pad">
+      <div class="alert-banner">
+        <div style="font-size:18px;flex-shrink:0">⚠️</div>
+        <div style="flex:1"><div class="alert-title">Jaringan sedang overload!</div><div class="alert-desc">Penggunaan bandwidth mencapai 85% dari kapasitas. Smart TV mengonsumsi 72% sendiri. Performa internet kemungkinan menurun.</div></div>
+        <button class="btn" onclick="nav('rekomendasi', document.querySelector('[onclick*=rekomendasi]'))">Lihat rekomendasi →</button>
+      </div>
+      <div class="metric-grid">
+        <div class="metric-card"><div class="metric-label">💻 Perangkat terhubung</div><div class="metric-value">12</div><div class="metric-change up">↑ +2 dari kemarin</div></div>
+        <div class="metric-card"><div class="metric-label">⬇ Download</div><div class="metric-value">78.4 <span class="metric-unit">Mbps</span></div><div class="metric-change">Kecepatan saat ini</div></div>
+        <div class="metric-card"><div class="metric-label">⬆ Upload</div><div class="metric-value">23.7 <span class="metric-unit">Mbps</span></div><div class="metric-change">Kecepatan saat ini</div></div>
+        <div class="metric-card danger"><div class="metric-label">📶 Bandwidth terpakai</div><div class="metric-value danger">85<span class="metric-unit">%</span></div><div class="metric-change bad">⚠ Melebihi batas aman</div></div>
+      </div>
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-title">Grafik bandwidth real-time (6 jam)</div>
+          <svg viewBox="0 0 500 160" width="100%" style="overflow:visible">
+            <line x1="30" y1="10" x2="490" y2="10" stroke="rgba(255,255,255,0.05)" stroke-width="1"/>
+            <line x1="30" y1="50" x2="490" y2="50" stroke="rgba(255,255,255,0.05)" stroke-width="1"/>
+            <line x1="30" y1="90" x2="490" y2="90" stroke="rgba(255,255,255,0.05)" stroke-width="1"/>
+            <line x1="30" y1="130" x2="490" y2="130" stroke="rgba(255,255,255,0.05)" stroke-width="1"/>
+            <text x="0" y="13" fill="#484F58" font-size="9" font-family="monospace">100%</text>
+            <text x="4" y="53" fill="#484F58" font-size="9" font-family="monospace">75%</text>
+            <text x="4" y="93" fill="#484F58" font-size="9" font-family="monospace">50%</text>
+            <text x="4" y="133" fill="#484F58" font-size="9" font-family="monospace">25%</text>
+            <line x1="30" y1="18" x2="490" y2="18" stroke="#F85149" stroke-width="1" stroke-dasharray="6,4" opacity="0.5"/>
+            <text x="420" y="14" fill="#F85149" font-size="9" font-family="monospace">batas 80%</text>
+            <defs><linearGradient id="dlG" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#2F81F7" stop-opacity="0.2"/><stop offset="100%" stop-color="#2F81F7" stop-opacity="0"/></linearGradient></defs>
+            <path d="M40,120 L110,105 L180,95 L250,70 L320,38 L390,22 L460,18 L460,130 L40,130 Z" fill="url(#dlG)"/>
+            <polyline points="40,120 110,105 180,95 250,70 320,38 390,22 460,18" fill="none" stroke="#2F81F7" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            <polyline points="40,130 110,128 180,126 250,122 320,116 390,112 460,110" fill="none" stroke="#3FB950" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="5,3"/>
+            <text x="35" y="150" fill="#484F58" font-size="9" font-family="monospace">08:00</text>
+            <text x="105" y="150" fill="#484F58" font-size="9" font-family="monospace">10:00</text>
+            <text x="245" y="150" fill="#484F58" font-size="9" font-family="monospace">12:00</text>
+            <text x="385" y="150" fill="#484F58" font-size="9" font-family="monospace">14:00</text>
+          </svg>
+          <div style="display:flex;gap:16px;margin-top:10px">
+            <span style="display:flex;align-items:center;gap:6px;font-size:11px;color:var(--text2)"><span style="width:20px;height:2px;background:#2F81F7;display:inline-block"></span>Download</span>
+            <span style="display:flex;align-items:center;gap:6px;font-size:11px;color:var(--text2)"><span style="width:20px;height:2px;background:#3FB950;display:inline-block"></span>Upload</span>
+            <span style="display:flex;align-items:center;gap:6px;font-size:11px;color:var(--text2)"><span style="width:20px;height:1px;background:#F85149;display:inline-block"></span>Batas aman</span>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-title">Perangkat aktif</div>
+          <div class="device-row"><div class="device-icon" style="background:rgba(248,81,73,0.1)">📺</div><div style="flex:1;min-width:0"><div class="device-name">Smart TV</div><div class="device-ip">192.168.1.5</div></div><div style="display:flex;align-items:center;gap:8px;flex:1"><div class="bar-wrap"><div class="bar-fill" style="width:72%;background:#F85149"></div></div><div class="pct" style="color:#F85149">72%</div></div></div>
+          <div class="device-row"><div class="device-icon" style="background:rgba(47,129,247,0.1)">💻</div><div style="flex:1;min-width:0"><div class="device-name">Laptop kerja</div><div class="device-ip">192.168.1.8</div></div><div style="display:flex;align-items:center;gap:8px;flex:1"><div class="bar-wrap"><div class="bar-fill" style="width:45%;background:#2F81F7"></div></div><div class="pct">45%</div></div></div>
+          <div class="device-row"><div class="device-icon" style="background:rgba(63,185,80,0.1)">📱</div><div style="flex:1;min-width:0"><div class="device-name">iPhone 13</div><div class="device-ip">192.168.1.11</div></div><div style="display:flex;align-items:center;gap:8px;flex:1"><div class="bar-wrap"><div class="bar-fill" style="width:18%;background:#3FB950"></div></div><div class="pct">18%</div></div></div>
+          <div class="device-row"><div class="device-icon" style="background:rgba(210,153,34,0.1)">🎮</div><div style="flex:1;min-width:0"><div class="device-name">PlayStation 5</div><div class="device-ip">192.168.1.14</div></div><div style="display:flex;align-items:center;gap:8px;flex:1"><div class="bar-wrap"><div class="bar-fill" style="width:11%;background:#D29922"></div></div><div class="pct">11%</div></div></div>
+          <button class="btn" style="width:100%;margin-top:12px;justify-content:center" onclick="nav('perangkat', document.querySelector('[onclick*=perangkat]'))">Lihat semua 12 perangkat →</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- NOTIFIKASI -->
+  <div id="page-notifikasi" class="page">
+    <div class="topbar">
+      <div><div class="page-title">Notifikasi</div><div class="page-sub">2 notifikasi belum dibaca</div></div>
+      <div class="topbar-right"><button class="btn">✓ Tandai semua dibaca</button></div>
+    </div>
+    <div class="content-pad">
+      <div class="card">
+        <div class="card-title">Hari ini</div>
+        <div class="notif-item notif-unread">
+          <div class="notif-dot" style="background:var(--red)"></div>
+          <div style="flex:1">
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><div class="notif-title">🚨 Jaringan overload terdeteksi</div><span class="badge badge-red">Belum dibaca</span></div>
+            <div class="notif-desc">Penggunaan bandwidth mencapai <strong>85%</strong>. Smart TV (192.168.1.5) menggunakan 72% bandwidth sendirian.</div>
+            <div class="notif-time">⏱ 14:32 WIB</div>
+            <div style="display:flex;gap:8px;margin-top:10px">
+              <button class="btn btn-blue" onclick="nav('rekomendasi', document.querySelector('[onclick*=rekomendasi]'))">Lihat rekomendasi →</button>
+              <button class="btn">Tandai dibaca</button>
+            </div>
+          </div>
+        </div>
+        <div class="notif-item notif-unread-amber">
+          <div class="notif-dot" style="background:var(--amber)"></div>
+          <div style="flex:1">
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><div class="notif-title">⚠ Bandwidth mendekati batas</div><span class="badge badge-amber">Belum dibaca</span></div>
+            <div class="notif-desc">Penggunaan bandwidth menyentuh <strong>78%</strong> — mendekati ambang batas 80%.</div>
+            <div class="notif-time">⏱ 13:47 WIB</div>
+            <div style="display:flex;gap:8px;margin-top:10px"><button class="btn">Tandai dibaca</button></div>
+          </div>
+        </div>
+        <div class="card-title" style="margin-top:20px">Kemarin</div>
+        <div class="notif-item">
+          <div class="notif-dot" style="background:var(--green)"></div>
+          <div style="flex:1"><div style="display:flex;align-items:center;gap:8px"><div class="notif-title">✅ Jaringan kembali stabil</div><span class="badge badge-green">Sudah dibaca</span></div><div class="notif-desc">Penggunaan turun ke 42% setelah Smart TV dimatikan.</div><div class="notif-time">⏱ 22:15 WIB, 04 Jun</div></div>
+        </div>
+        <div class="notif-item">
+          <div class="notif-dot" style="background:var(--blue)"></div>
+          <div style="flex:1"><div style="display:flex;align-items:center;gap:8px"><div class="notif-title">📱 Perangkat baru terhubung</div><span class="badge badge-blue">Sudah dibaca</span></div><div class="notif-desc">Galaxy Tab S9 terhubung ke jaringan — IP 192.168.1.17.</div><div class="notif-time">⏱ 19:03 WIB, 04 Jun</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- REKOMENDASI -->
+  <div id="page-rekomendasi" class="page">
+    <div class="topbar">
+      <div><div class="page-title">Rekomendasi optimasi</div><div class="page-sub">Berdasarkan kondisi jaringan saat ini</div></div>
+      <div class="topbar-right"><span class="badge badge-red">⚠ Overload aktif</span></div>
+    </div>
+    <div class="content-pad">
+      <div class="rec-grid">
+        <div class="rec-card priority">
+          <div class="rec-icon-wrap" style="background:var(--red-dim)">🚫</div>
+          <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px"><div class="rec-title">Batasi perangkat boros</div><span class="badge badge-red">Prioritas tinggi</span></div>
+          <div class="rec-desc">Smart TV menggunakan 72% bandwidth. Blokir aksesnya untuk segera mengatasi overload.</div>
+          <div class="rec-steps">
+            <div class="rec-step"><div class="step-n">1</div><span>Buka halaman <strong style="color:var(--text)">Perangkat</strong> di sidebar</span></div>
+            <div class="rec-step"><div class="step-n">2</div><span>Cari Smart TV (192.168.1.5) yang pakai 72%</span></div>
+            <div class="rec-step"><div class="step-n">3</div><span>Klik tombol <strong style="color:var(--text)">Blokir sementara</strong></span></div>
+          </div>
+          <button class="btn btn-blue" style="margin-top:12px;width:100%;justify-content:center" onclick="nav('perangkat', document.querySelector('[onclick*=perangkat]'))">Ke halaman perangkat →</button>
+        </div>
+        <div class="rec-card">
+          <div class="rec-icon-wrap" style="background:var(--blue-dim)">⚙️</div>
+          <div class="rec-title" style="margin-bottom:6px">Atur prioritas QoS</div>
+          <div class="rec-desc">Prioritaskan bandwidth untuk perangkat kerja, kurangi untuk hiburan.</div>
+          <div class="rec-steps">
+            <div class="rec-step"><div class="step-n">1</div><span>Login ke <strong style="color:var(--text)">192.168.1.1</strong> (admin router)</span></div>
+            <div class="rec-step"><div class="step-n">2</div><span>Buka menu <strong style="color:var(--text)">QoS / Bandwidth Control</strong></span></div>
+            <div class="rec-step"><div class="step-n">3</div><span>Set prioritas tinggi laptop, rendah Smart TV</span></div>
+          </div>
+        </div>
+        <div class="rec-card">
+          <div class="rec-icon-wrap" style="background:var(--green-dim)">🔄</div>
+          <div class="rec-title" style="margin-bottom:6px">Restart router</div>
+          <div class="rec-desc">Jika kecepatan sangat rendah meski perangkat sudah dikurangi.</div>
+          <div class="rec-steps">
+            <div class="rec-step"><div class="step-n">1</div><span>Cabut kabel power router 30 detik</span></div>
+            <div class="rec-step"><div class="step-n">2</div><span>Colok kembali, tunggu menyala (~2 menit)</span></div>
+            <div class="rec-step"><div class="step-n">3</div><span>Cek status di dashboard</span></div>
+          </div>
+        </div>
+        <div class="rec-card">
+          <div class="rec-icon-wrap" style="background:rgba(139,148,158,0.12)">📍</div>
+          <div class="rec-title" style="margin-bottom:6px">Optimalkan posisi router</div>
+          <div class="rec-desc">Posisi yang buruk menyebabkan sinyal lemah dan kecepatan tidak stabil.</div>
+          <div class="rec-steps">
+            <div class="rec-step"><div class="step-n">1</div><span>Letakkan di tempat terbuka, jauh dari tembok</span></div>
+            <div class="rec-step"><div class="step-n">2</div><span>Hindari lantai, pojok, atau dalam lemari</span></div>
+            <div class="rec-step"><div class="step-n">3</div><span>Posisikan di tengah rumah</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- BANDWIDTH -->
+  <div id="page-bandwidth" class="page">
+    <div class="topbar">
+      <div><div class="page-title">Riwayat bandwidth</div><div class="page-sub">Analisis penggunaan jaringan harian</div></div>
+      <div class="topbar-right"><button class="btn">📥 Export PDF</button></div>
+    </div>
+    <div class="content-pad">
+      <div class="metric-grid">
+        <div class="metric-card"><div class="metric-label">📦 Total dipakai hari ini</div><div class="metric-value">24.6 <span class="metric-unit">GB</span></div></div>
+        <div class="metric-card danger"><div class="metric-label">🚨 Kejadian overload</div><div class="metric-value danger">3 <span class="metric-unit">kali</span></div></div>
+        <div class="metric-card"><div class="metric-label">📊 Rata-rata penggunaan</div><div class="metric-value">62 <span class="metric-unit">%</span></div></div>
+        <div class="metric-card"><div class="metric-label">⏱ Uptime router</div><div class="metric-value">99.2 <span class="metric-unit">%</span></div></div>
+      </div>
+      <div class="card" style="margin-bottom:16px">
+        <div class="card-title">Penggunaan per jam — hari ini</div>
+        <svg viewBox="0 0 500 160" width="100%">
+          <line x1="30" y1="10" x2="490" y2="10" stroke="rgba(255,255,255,0.05)" stroke-width="1"/>
+          <line x1="30" y1="50" x2="490" y2="50" stroke="rgba(255,255,255,0.05)" stroke-width="1"/>
+          <line x1="30" y1="90" x2="490" y2="90" stroke="rgba(255,255,255,0.05)" stroke-width="1"/>
+          <line x1="30" y1="130" x2="490" y2="130" stroke="rgba(255,255,255,0.05)" stroke-width="1"/>
+          <text x="0" y="13" fill="#484F58" font-size="9" font-family="monospace">100%</text>
+          <text x="4" y="93" fill="#484F58" font-size="9" font-family="monospace">50%</text>
+          <line x1="30" y1="18" x2="490" y2="18" stroke="#F85149" stroke-width="1" stroke-dasharray="5,3" opacity="0.5"/>
+          <rect x="40" y="110" width="24" height="20" rx="3" fill="#2F81F7" opacity="0.7"/>
+          <rect x="75" y="104" width="24" height="26" rx="3" fill="#2F81F7" opacity="0.7"/>
+          <rect x="110" y="95" width="24" height="35" rx="3" fill="#2F81F7"/>
+          <rect x="145" y="75" width="24" height="55" rx="3" fill="#2F81F7"/>
+          <rect x="180" y="22" width="24" height="108" rx="3" fill="#F85149"/>
+          <rect x="215" y="15" width="24" height="115" rx="3" fill="#F85149"/>
+          <rect x="250" y="18" width="24" height="112" rx="3" fill="#F85149"/>
+          <rect x="285" y="38" width="24" height="92" rx="3" fill="#2F81F7"/>
+          <rect x="320" y="55" width="24" height="75" rx="3" fill="#2F81F7"/>
+          <rect x="355" y="70" width="24" height="60" rx="3" fill="#2F81F7"/>
+          <rect x="390" y="82" width="24" height="48" rx="3" fill="#2F81F7" opacity="0.7"/>
+          <rect x="425" y="92" width="24" height="38" rx="3" fill="#2F81F7" opacity="0.5"/>
+          <text x="35" y="150" fill="#484F58" font-size="9" font-family="monospace">06</text>
+          <text x="108" y="150" fill="#484F58" font-size="9" font-family="monospace">08</text>
+          <text x="178" y="150" fill="#F85149" font-size="9" font-family="monospace">10</text>
+          <text x="248" y="150" fill="#F85149" font-size="9" font-family="monospace">12</text>
+          <text x="318" y="150" fill="#484F58" font-size="9" font-family="monospace">14</text>
+          <text x="388" y="150" fill="#484F58" font-size="9" font-family="monospace">16</text>
+        </svg>
+      </div>
+      <div class="card">
+        <div class="card-title">Log kejadian hari ini</div>
+        <div class="hist-row"><div class="hist-dot" style="background:var(--red)"></div><div style="flex:1"><div style="font-size:13px;font-weight:500">Overload terdeteksi (85%)</div><div style="font-size:12px;color:var(--text2)">Smart TV penyebab utama</div></div><span class="badge badge-red">14:32</span></div>
+        <div class="hist-row"><div class="hist-dot" style="background:var(--amber)"></div><div style="flex:1"><div style="font-size:13px;font-weight:500">Warning: bandwidth 78%</div><div style="font-size:12px;color:var(--text2)">Mendekati batas aman</div></div><span class="badge badge-amber">13:47</span></div>
+        <div class="hist-row"><div class="hist-dot" style="background:var(--green)"></div><div style="flex:1"><div style="font-size:13px;font-weight:500">Jaringan stabil kembali (42%)</div><div style="font-size:12px;color:var(--text2)">Setelah Smart TV dimatikan</div></div><span class="badge badge-green">11:20</span></div>
+        <div class="hist-row"><div class="hist-dot" style="background:var(--blue)"></div><div style="flex:1"><div style="font-size:13px;font-weight:500">Perangkat baru terhubung</div><div style="font-size:12px;color:var(--text2)">Galaxy Tab S9 bergabung</div></div><span class="badge badge-blue">09:05</span></div>
+        <div class="hist-row"><div class="hist-dot" style="background:var(--red)"></div><div style="flex:1"><div style="font-size:13px;font-weight:500">Overload pertama (83%)</div><div style="font-size:12px;color:var(--text2)">Streaming HD bersamaan</div></div><span class="badge badge-red">08:14</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PERANGKAT -->
+  <div id="page-perangkat" class="page">
+    <div class="topbar">
+      <div><div class="page-title">Manajemen perangkat</div><div class="page-sub">12 perangkat aktif terhubung</div></div>
+      <div class="topbar-right"><button class="btn">🔍 Scan perangkat baru</button></div>
+    </div>
+    <div class="content-pad">
+      <div class="card">
+        <div class="card-title">Semua perangkat</div>
+        <div class="device-table-row"><div class="device-icon" style="background:rgba(248,81,73,0.1)">📺</div><div style="flex:1;min-width:0"><div class="device-name">Smart TV Samsung</div><div class="device-ip">192.168.1.5 · Samsung Electronics</div></div><div style="width:130px;margin-right:16px"><div class="bar-wrap" style="height:5px"><div class="bar-fill" style="width:72%;background:#F85149"></div></div><div style="font-size:10px;color:#F85149;margin-top:3px">72% bandwidth</div></div><span class="badge badge-green" style="margin-right:10px"><span class="online-dot"></span>Online</span><button class="btn" style="font-size:11px;color:var(--red);border-color:rgba(248,81,73,0.3)">Blokir</button></div>
+        <div class="device-table-row"><div class="device-icon" style="background:rgba(47,129,247,0.1)">💻</div><div style="flex:1;min-width:0"><div class="device-name">Laptop ASUS VivoBook</div><div class="device-ip">192.168.1.8 · ASUSTeK Computer</div></div><div style="width:130px;margin-right:16px"><div class="bar-wrap" style="height:5px"><div class="bar-fill" style="width:45%;background:#2F81F7"></div></div><div style="font-size:10px;color:var(--text2);margin-top:3px">45% bandwidth</div></div><span class="badge badge-green" style="margin-right:10px"><span class="online-dot"></span>Online</span><button class="btn" style="font-size:11px">Blokir</button></div>
+        <div class="device-table-row"><div class="device-icon" style="background:rgba(63,185,80,0.1)">📱</div><div style="flex:1;min-width:0"><div class="device-name">iPhone 13</div><div class="device-ip">192.168.1.11 · Apple Inc.</div></div><div style="width:130px;margin-right:16px"><div class="bar-wrap" style="height:5px"><div class="bar-fill" style="width:18%;background:#3FB950"></div></div><div style="font-size:10px;color:var(--text2);margin-top:3px">18% bandwidth</div></div><span class="badge badge-green" style="margin-right:10px"><span class="online-dot"></span>Online</span><button class="btn" style="font-size:11px">Blokir</button></div>
+        <div class="device-table-row"><div class="device-icon" style="background:rgba(210,153,34,0.1)">🎮</div><div style="flex:1;min-width:0"><div class="device-name">PlayStation 5</div><div class="device-ip">192.168.1.14 · Sony Interactive</div></div><div style="width:130px;margin-right:16px"><div class="bar-wrap" style="height:5px"><div class="bar-fill" style="width:11%;background:#D29922"></div></div><div style="font-size:10px;color:var(--text2);margin-top:3px">11% bandwidth</div></div><span class="badge badge-green" style="margin-right:10px"><span class="online-dot"></span>Online</span><button class="btn" style="font-size:11px">Blokir</button></div>
+        <div class="device-table-row"><div class="device-icon" style="background:rgba(139,148,158,0.1)">📱</div><div style="flex:1;min-width:0"><div class="device-name">Galaxy Tab S9</div><div class="device-ip">192.168.1.17 · Samsung Electronics</div></div><div style="width:130px;margin-right:16px"><div class="bar-wrap" style="height:5px"><div class="bar-fill" style="width:8%;background:#8B949E"></div></div><div style="font-size:10px;color:var(--text2);margin-top:3px">8% bandwidth</div></div><span class="badge badge-green" style="margin-right:10px"><span class="online-dot"></span>Online</span><button class="btn" style="font-size:11px">Blokir</button></div>
+        <div class="device-table-row"><div class="device-icon" style="background:rgba(139,148,158,0.1)">🖨️</div><div style="flex:1;min-width:0"><div class="device-name">HP LaserJet Printer</div><div class="device-ip">192.168.1.20 · HP Inc.</div></div><div style="width:130px;margin-right:16px"><div class="bar-wrap" style="height:5px"><div class="bar-fill" style="width:2%;background:#8B949E"></div></div><div style="font-size:10px;color:var(--text2);margin-top:3px">2% bandwidth</div></div><span class="badge badge-green" style="margin-right:10px"><span class="online-dot"></span>Online</span><button class="btn" style="font-size:11px">Blokir</button></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- RIWAYAT -->
+  <div id="page-riwayat" class="page">
+    <div class="topbar">
+      <div><div class="page-title">Riwayat jaringan</div><div class="page-sub">Log aktivitas 7 hari terakhir</div></div>
+      <div class="topbar-right"><button class="btn">📥 Export laporan</button></div>
+    </div>
+    <div class="content-pad">
+      <div class="card">
+        <div class="card-title">05 Jun 2026</div>
+        <div class="hist-row"><div class="hist-dot" style="background:var(--red)"></div><div style="flex:1"><strong style="font-size:13px">14:32</strong> — Overload terdeteksi (85%) · Smart TV penyebab utama</div><span class="badge badge-red">Overload</span></div>
+        <div class="hist-row"><div class="hist-dot" style="background:var(--amber)"></div><div style="flex:1"><strong style="font-size:13px">13:47</strong> — Bandwidth 78%, mendekati batas aman</div><span class="badge badge-amber">Warning</span></div>
+        <div class="hist-row"><div class="hist-dot" style="background:var(--green)"></div><div style="flex:1"><strong style="font-size:13px">11:20</strong> — Jaringan stabil kembali (42%)</div><span class="badge badge-green">Normal</span></div>
+        <div class="hist-row"><div class="hist-dot" style="background:var(--blue)"></div><div style="flex:1"><strong style="font-size:13px">09:05</strong> — Galaxy Tab S9 terhubung</div><span class="badge badge-blue">Info</span></div>
+        <div class="hist-row"><div class="hist-dot" style="background:var(--red)"></div><div style="flex:1"><strong style="font-size:13px">08:14</strong> — Overload pertama (83%)</div><span class="badge badge-red">Overload</span></div>
+        <div class="card-title" style="margin-top:20px">04 Jun 2026</div>
+        <div class="hist-row"><div class="hist-dot" style="background:var(--green)"></div><div style="flex:1"><strong style="font-size:13px">22:15</strong> — Jaringan stabil setelah Smart TV dimatikan</div><span class="badge badge-green">Normal</span></div>
+        <div class="hist-row"><div class="hist-dot" style="background:var(--blue)"></div><div style="flex:1"><strong style="font-size:13px">19:03</strong> — Galaxy Tab S9 pertama kali terhubung</div><span class="badge badge-blue">Info</span></div>
+        <div class="hist-row"><div class="hist-dot" style="background:var(--amber)"></div><div style="flex:1"><strong style="font-size:13px">15:30</strong> — Bandwidth 74%, rekomendasi dikirim</div><span class="badge badge-amber">Warning</span></div>
+      </div>
+    </div>
+  </div>
+
+</main>
+
+<script>
+
+function login(){
+const n=document.getElementById('network').value;
+const p=document.getElementById('password').value;
+if(n==='hekidan' && p==='hekidan123'){
+document.getElementById('login-screen').style.display='none';
+document.getElementById('app-content').style.display='flex';
+document.body.style.overflow='hidden';
+}else{alert('Network ID atau Password salah!');}
+}
+
+function nav(pageId, el) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  const page = document.getElementById('page-' + pageId);
+  if (page) page.classList.add('active');
+  const navEl = el || document.querySelector('[onclick*="' + pageId + '"]');
+  if (navEl && navEl.classList.contains('nav-item')) navEl.classList.add('active');
+  document.querySelector('.main').scrollTo({ top: 0, behavior: 'smooth' });
+}
+</script>
+</div>
+</body>
+</html>
